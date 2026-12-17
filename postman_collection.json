@@ -1,0 +1,170 @@
+{
+  "info": {
+    "name": "Women Support Portal",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "resourceId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1 Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"choose_a_strong_password\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('token', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 Get all",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/resources"
+      }
+    },
+    {
+      "name": "3 Add",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/resources",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Test Resource\",\n  \"category\": \"Helpline\",\n  \"description\": \"This is a test resource with enough text.\",\n  \"contactNumber\": \"181\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('resourceId', pm.response.json()._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 Get one",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/resources/{{resourceId}}"
+      }
+    },
+    {
+      "name": "5 Update",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/resources/{{resourceId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Updated Resource\",\n  \"category\": \"Helpline\",\n  \"description\": \"This is a test resource with enough text.\",\n  \"contactNumber\": \"181\"\n}"
+        }
+      }
+    },
+    {
+      "name": "6 Delete",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/resources/{{resourceId}}"
+      }
+    },
+    {
+      "name": "7 Add without token (expect 401)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/resources",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Test Resource\",\n  \"category\": \"Helpline\",\n  \"description\": \"This is a test resource with enough text.\",\n  \"contactNumber\": \"181\"\n}"
+        }
+      }
+    },
+    {
+      "name": "8 Short description (expect 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/resources",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Test Resource\",\n  \"category\": \"Helpline\",\n  \"description\": \"short\",\n  \"contactNumber\": \"181\"\n}"
+        }
+      }
+    }
+  ]
+}
